@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <iostream>
 #include <fstream>
+#include <iterator>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -30,7 +32,6 @@ std::vector<std::vector<char>> readInputFile()
 			for (char c : line)
 			{
 				lineVector.push_back(c);
-				std::cout << c << "\n";
 			}
 			outputVector.push_back(lineVector);
 		}
@@ -51,29 +52,52 @@ int solve(std::vector<std::vector<char>> input)
 	int squareCount = 0;
 	for (std::vector<char> row : input)
 	{
-		auto positionInRow = row.begin();
+		std::cerr << "for loop ran \n";
+		auto firstCandidateIt = row.begin();
+		auto nextCandidateIt = row.begin();
+		int sideDistance = 0;
 
-		// First find the next candidate
+		while (firstCandidateIt != row.end())
+		{
+			// TODO: rewrite firstCandidateIt to work
+
+			// Now firstCandidateIt should be correct.
+			
+			
+			// We know that the first candidate is good. Although before we find one square and move on,
+			// We must loop over all next possible candidates to assure that there are not more squares
+			// Stemming from the same original. This will be done with some Iterator magic I am very
+			// Looking forward to writing (lol god help me I am trying to keep these proffesional)
+
+			while (nextCandidateIt != row.end())
+			{
+				// first actually find the next one
+				nextCandidateIt = std::find(firstCandidateIt+1, row.end(), '#'); // Again: the +1 is so that another match is not immediately found
+
+				sideDistance = std::distance(firstCandidateIt, nextCandidateIt);
+				std::cout << std::to_string(sideDistance) << std::endl;
+			}
+		}
+		
+		/* First find the next candidate
 		auto nextCandidateIt = std::find(positionInRow, row.end(), '#');
 		positionInRow = nextCandidateIt; 
 
 		// Now check along row until it ends or until it finds a #
 		auto nextRowCandidateIt = std::find(positionInRow, row.end(), '#');
-		if (nextCandidateIt = row.end())
+		if (nextCandidateIt == row.end())
 		{
 			std::cerr << "No more hashtags in current row! \n";
 			break;
-		}
+		}*/
 
-		// Above we eliminated the edge case
-		// So now those that move on are those that,
-		// Given there are matching hashtags
-		// In the below row, could be sqaures
 	}
+	return squareCount;
 }
 
 
 int main()
 {
 	std::vector<std::vector<char>> inputVector = readInputFile();
+	solve(inputVector);
 }
