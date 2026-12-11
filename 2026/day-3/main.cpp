@@ -1,10 +1,14 @@
 #include <algorithm>
+#include <array>
+#include <charconv>
 #include <iostream>
 #include <fstream>
 #include <iterator>
-#include <ostream>
 #include <string>
+#include <sys/types.h>
+#include <unordered_map>
 #include <vector>
+#include <format>
 
 
 /* APPROACH:
@@ -43,56 +47,67 @@ std::vector<std::vector<char>> readInputFile()
 
 int solve(std::vector<std::vector<char>> input)
 {
-	// TO CTN:
-	// I know, but the commments are here for ease of debug,
-	// And if I were to try to explain to someone else what
-	// Is going on.
-	// Not necessarily because I cannot read the code!
+	int yCoordinate = 0;
+	int xCoordinate = 0;
+	std::vector<std::vector<int>> coordinatePoints;
 
-	int squareCount = 0;
 	for (std::vector<char> row : input)
 	{
-		std::cerr << "for loop ran \n";
-		auto firstCandidateIt = row.begin();
-		auto nextCandidateIt = row.begin();
+
+		for (char characterInRow : row)
+		{
+
+			if (characterInRow == '#')
+			{
+				std::cerr << "Found a # at: " << xCoordinate << ", " << yCoordinate << "\n";
+				coordinatePoints.push_back({xCoordinate, yCoordinate});
+			}
+
+			xCoordinate++;
+		}
+
+		yCoordinate++;
+		xCoordinate = 0; // Reset when done with row
+	}
+
+	// Parsed file, now find squares
+	for (int index = 0; index < coordinatePoints.size() - 1; index++)
+	{
+		std::vector<int> firstCandidate = coordinatePoints[index];
+		std::vector<std::vector<int>> secondCandidateCandidates;
 		int sideDistance = 0;
 
-		while (firstCandidateIt != row.end())
+		for (std::vector<int> candidate : coordinatePoints)
 		{
-			// TODO: rewrite firstCandidateIt to work
-
-			// Now firstCandidateIt should be correct.
-			
-			
-			// We know that the first candidate is good. Although before we find one square and move on,
-			// We must loop over all next possible candidates to assure that there are not more squares
-			// Stemming from the same original. This will be done with some Iterator magic I am very
-			// Looking forward to writing (lol god help me I am trying to keep these proffesional)
-
-			while (nextCandidateIt != row.end())
+			if (candidate.data()[1] == firstCandidate[1])
 			{
-				// first actually find the next one
-				nextCandidateIt = std::find(firstCandidateIt+1, row.end(), '#'); // Again: the +1 is so that another match is not immediately found
-
-				sideDistance = std::distance(firstCandidateIt, nextCandidateIt);
-				std::cout << std::to_string(sideDistance) << std::endl;
+				secondCandidateCandidates.push_back(candidate);
+				std::cerr << "Found a candidate\n";
+				//coordinatePoints.erase(std::find(coordinatePoints.begin(), coordinatePoints.end(), candidate));
 			}
 		}
-		
-		/* First find the next candidate
-		auto nextCandidateIt = std::find(positionInRow, row.end(), '#');
-		positionInRow = nextCandidateIt; 
+		// Found possible candidates. Now go over each
+		// NOTE: I know I can optimize this. I am tired asf rn and I will go back and make an optimized versionof ths all I swear
 
-		// Now check along row until it ends or until it finds a #
-		auto nextRowCandidateIt = std::find(positionInRow, row.end(), '#');
-		if (nextCandidateIt == row.end())
+		for (std::vector<int> candidate : secondCandidateCandidates)
 		{
-			std::cerr << "No more hashtags in current row! \n";
-			break;
-		}*/
+			sideDistance = firstCandidate[0] - candidate[0];
 
+			std::cerr << "Is this the problem?";
+			if (coordinatePoints.size() >= firstCandidate[1]+sideDistance)
+			{
+				if (coordinatePoints[firstCandidate[1] + sideDistance][firstCandidate[0]] == '#')
+				{
+					std::cerr << "found THIRD point!\n";
+				}
+			}
+			else
+			{
+				break;
+			}
+		}
 	}
-	return squareCount;
+	return 1;
 }
 
 
